@@ -53,6 +53,36 @@ impl Array {
         for _ in 0..n { if let Some(line) = lines.next() { data.push(line.to_string()); } }
         Array { data }
     }
+
+    pub fn save_binary(&self, path: &str) {
+        let mut buf: Vec<u8> = Vec::new();
+        buf.extend_from_slice(&(self.data.len() as u64).to_le_bytes());
+        for x in &self.data {
+            buf.extend_from_slice(&(x.len() as u64).to_le_bytes());
+            buf.extend_from_slice(x.as_bytes());
+        }
+        std::fs::write(path, buf).unwrap();
+    }
+
+    pub fn load_binary(path: &str) -> Self {
+        let buf = std::fs::read(path).unwrap_or_default();
+        let mut data = Vec::new();
+        if buf.len() < 8 { return Array { data }; }
+        let mut a8 = [0u8; 8];
+        a8.copy_from_slice(&buf[0..8]);
+        let n = u64::from_le_bytes(a8) as usize;
+        let mut off = 8usize;
+        for _ in 0..n {
+            if off + 8 > buf.len() { break; }
+            a8.copy_from_slice(&buf[off..off + 8]);
+            let len = u64::from_le_bytes(a8) as usize;
+            off += 8;
+            if off + len > buf.len() { break; }
+            data.push(String::from_utf8_lossy(&buf[off..off + len]).to_string());
+            off += len;
+        }
+        Array { data }
+    }
 }
 
 impl Container for Array {

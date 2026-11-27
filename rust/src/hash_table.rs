@@ -129,6 +129,43 @@ impl HashTable {
         }
         h
     }
+
+    pub fn save_binary(&self, path: &str) {
+        let mut buf: Vec<u8> = Vec::new();
+        buf.extend_from_slice(&self.method.to_le_bytes());
+        buf.extend_from_slice(&(self.size as u64).to_le_bytes());
+        for k in &self.table {
+            if let Some(s) = k {
+                buf.extend_from_slice(&(s.len() as u64).to_le_bytes());
+                buf.extend_from_slice(s.as_bytes());
+            }
+        }
+        std::fs::write(path, buf).unwrap();
+    }
+
+    pub fn load_binary(path: &str) -> Self {
+        let buf = std::fs::read(path).unwrap_or_default();
+        if buf.len() < 12 { return HashTable::new(10007, 1); }
+        let mut a4 = [0u8; 4];
+        a4.copy_from_slice(&buf[0..4]);
+        let method = i32::from_le_bytes(a4);
+        let mut a8 = [0u8; 8];
+        a8.copy_from_slice(&buf[4..12]);
+        let n = u64::from_le_bytes(a8) as usize;
+        let cap = std::cmp::max(10007, n * 2 + 1);
+        let mut h = HashTable::new(cap, method);
+        let mut off = 12usize;
+        for _ in 0..n {
+            if off + 8 > buf.len() { break; }
+            a8.copy_from_slice(&buf[off..off + 8]);
+            let len = u64::from_le_bytes(a8) as usize;
+            off += 8;
+            if off + len > buf.len() { break; }
+            h.add(String::from_utf8_lossy(&buf[off..off + len]).to_string());
+            off += len;
+        }
+        h
+    }
 }
 
 impl Container for HashTable {
