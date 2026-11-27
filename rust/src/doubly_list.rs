@@ -142,8 +142,14 @@ impl DoublyList {
         while let Some(next) = cur.next.as_mut() {
             if let Some(nn) = next.next.as_ref() {
                 if nn.data == target {
-                    let removed = cur.next.take().unwrap();
-                    cur.next = removed.next;
+                    let cur_ptr = &mut **cur as *mut Node;
+                    let mut removed = cur.next.take().unwrap();
+                    cur.next = removed.next.take();
+                    if let Some(ref mut after) = cur.next {
+                        after.prev = cur_ptr;
+                    } else {
+                        self.tail = cur_ptr;
+                    }
                     self.size -= 1;
                     return Some(removed.data);
                 }
@@ -159,8 +165,14 @@ impl DoublyList {
         while let Some(node) = cur {
             if node.data == target {
                 if node.next.is_none() { println!("Нечего удалять"); return None; }
-                let removed = node.next.take().unwrap();
-                node.next = removed.next;
+                let node_ptr = &mut **node as *mut Node;
+                let mut removed = node.next.take().unwrap();
+                node.next = removed.next.take();
+                if let Some(ref mut after) = node.next {
+                    after.prev = node_ptr;
+                } else {
+                    self.tail = node_ptr;
+                }
                 self.size -= 1;
                 return Some(removed.data);
             }

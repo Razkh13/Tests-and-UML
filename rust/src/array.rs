@@ -8,6 +8,45 @@ pub struct Array {
 impl Array {
     pub fn new() -> Self { Array { data: Vec::new() } }
     pub fn push(&mut self, v: String) { self.data.push(v); }
+
+    pub fn insert(&mut self, index: usize, v: String) -> bool {
+        if index > self.data.len() {
+            println!("Индекс вне диапазона");
+            return false;
+        }
+        self.data.insert(index, v);
+        true
+    }
+
+    pub fn get(&self, index: usize) -> Option<&String> {
+        self.data.get(index)
+    }
+
+    pub fn remove(&mut self, index: usize) -> Option<String> {
+        if index >= self.data.len() {
+            println!("Индекс вне диапазона");
+            return None;
+        }
+        Some(self.data.remove(index))
+    }
+
+    pub fn set(&mut self, index: usize, v: String) -> bool {
+        if index >= self.data.len() {
+            println!("Индекс вне диапазона");
+            return false;
+        }
+        self.data[index] = v;
+        true
+    }
+
+    pub fn len(&self) -> usize {
+        self.data.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.data.is_empty()
+    }
+
     pub fn print(&self) { for x in &self.data { print!("{} ", x); } println!(); }
     pub fn find(&self, v: &str) -> bool { self.data.iter().any(|x| x == v) }
 
