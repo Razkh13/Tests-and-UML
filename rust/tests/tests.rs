@@ -562,3 +562,66 @@ fn DoublyList1() {
     assert_eq!(list.pop_before("2").as_deref(), Some("1"));
     assert_eq!(list.get_all(), vec!["2"]);
 }
+
+#[test]
+fn test_dbms_missing_coverage() {
+    let mut db = DBMS::new();
+
+    db.execute("MPUSH m1 a");
+    db.execute("FPUSH f1 b");
+    db.execute("FPRINT f1");
+    db.execute("LPUSH l1 c");
+    db.execute("SPUSH s1 d");
+    db.execute("TINSERT t1 e");
+    db.execute("QPUSH q1 f");
+    db.execute("HTADD h1 1 g");
+
+    db.execute("MSAVE m1 tmp_cov_m.txt");
+    db.execute("MSAVE f1 tmp_cov_f.txt");
+    db.execute("MSAVE l1 tmp_cov_l.txt");
+    db.execute("MSAVE s1 tmp_cov_s.txt");
+    db.execute("MSAVE t1 tmp_cov_t.txt");
+    db.execute("MSAVE q1 tmp_cov_q.txt");
+    db.execute("MSAVE h1 tmp_cov_h.txt");
+
+    db.execute("MLOAD M_loaded tmp_cov_m.txt");
+    db.execute("MLOAD F_loaded tmp_cov_f.txt");
+    db.execute("MLOAD L_loaded tmp_cov_l.txt");
+    db.execute("MLOAD S_loaded tmp_cov_s.txt");
+    db.execute("MLOAD T_loaded tmp_cov_t.txt");
+
+    db.execute("MSAVEBIN m1 tmp_cov_m.bin");
+    db.execute("MSAVEBIN f1 tmp_cov_f.bin");
+    db.execute("MSAVEBIN l1 tmp_cov_l.bin");
+    db.execute("MSAVEBIN s1 tmp_cov_s.bin");
+    db.execute("MSAVEBIN t1 tmp_cov_t.bin");
+    db.execute("MSAVEBIN q1 tmp_cov_q.bin");
+    db.execute("MSAVEBIN h1 tmp_cov_h.bin");
+
+    db.execute("MLOADBIN M_bin tmp_cov_m.bin");
+    db.execute("MLOADBIN F_bin tmp_cov_f.bin");
+    db.execute("MLOADBIN L_bin tmp_cov_l.bin");
+    db.execute("MLOADBIN S_bin tmp_cov_s.bin");
+    db.execute("MLOADBIN T_bin tmp_cov_t.bin");
+    db.execute("MLOADBIN Q_bin tmp_cov_q.bin");
+    db.execute("MLOADBIN H_bin tmp_cov_h.bin");
+
+    for file in [
+        "tmp_cov_m.txt",
+        "tmp_cov_f.txt",
+        "tmp_cov_l.txt",
+        "tmp_cov_s.txt",
+        "tmp_cov_t.txt",
+        "tmp_cov_q.txt",
+        "tmp_cov_h.txt",
+        "tmp_cov_m.bin",
+        "tmp_cov_f.bin",
+        "tmp_cov_l.bin",
+        "tmp_cov_s.bin",
+        "tmp_cov_t.bin",
+        "tmp_cov_q.bin",
+        "tmp_cov_h.bin",
+    ] {
+        std::fs::remove_file(file).unwrap_or(());
+    }
+}
